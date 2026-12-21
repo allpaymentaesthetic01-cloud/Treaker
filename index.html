@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANYS DAILY HABIT — Ultimate Life Planner</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#E8F0F8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ANYS Habit">
+
+    <!-- Fonts: Playfair Display (Elegant Heading) & Plus Jakarta Sans (Clean Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: 'var(--color-primary)',
+                        'primary-soft': 'var(--color-primary-soft)',
+                        accent: 'var(--color-accent)',
+                        'accent-soft': 'var(--color-accent-soft)',
+                        surface: 'var(--color-surface)',
+                        bg: 'var(--color-bg)',
+                        border: 'var(--color-border)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Theme Variables */
+        :root, [data-theme="blue"] {
+            --color-bg: #F4F7FB;
+            --color-surface: #FFFFFF;
+            --color-primary: #6D9DC5;
+            --color-primary-soft: #EBF2F8;
+            --color-accent: #D9A7B0; /* Dusty Pink */
+            --color-accent-soft: #F9EEF0;
+            --color-lavender: #B8B2D8;
+            --color-border: #E2E8F0;
+            --color-text: #2D3748;
+            --color-text-muted: #718096;
+        }
+        [data-theme="yellow"] {
+            --color-bg: #FCF9F2;
+            --color-surface: #FFFFFF;
+            --color-primary: #D4A359;
+            --color-primary-soft: #F8F1E1;
+            --color-accent: #E2A9A1;
+            --color-accent-soft: #FBF0EE;
+            --color-lavender: #C7B9D9;
+            --color-border: #EDE5D5;
+            --color-text: #3D352E;
+            --color-text-muted: #7D7065;
+        }
+        [data-theme="vanilla"] {
+            --color-bg: #F9F5F0;
+            --color-surface: #FFFFFF;
+            --color-primary: #B08968;
+            --color-primary-soft: #F2EAE1;
+            --color-accent: #D8A7B1;
+            --color-accent-soft: #F8ECEF;
+            --color-lavender: #B5A8C2;
+            --color-border: #E6DDD3;
+            --color-text: #3B332D;
+            --color-text-muted: #7B6F66;
+        }
+        [data-theme="green"] {
+            --color-bg: #F3F7F4;
+            --color-surface: #FFFFFF;
+            --color-primary: #6B9E78;
+            --color-primary-soft: #E8F2EA;
+            --color-accent: #D9A7B0;
+            --color-accent-soft: #F9EEF0;
+            --color-lavender: #A8B5C9;
+            --color-border: #DCE6DE;
+            --color-text: #2C3830;
+            --color-text-muted: #68786D;
+        }
+
+        /* Dark Mode Overrides */
+        .dark {
+            --color-bg: #14171F;
+            --color-surface: #1E222D;
+            --color-primary-soft: rgba(109, 157, 197, 0.15);
+            --color-accent-soft: rgba(217, 167, 176, 0.15);
+            --color-border: #2D3342;
+            --color-text: #F1F5F9;
+            --color-text-muted: #94A3B8;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .card-aesthetic {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03), 0 1px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.25s ease;
+        }
+        .card-aesthetic:hover {
+            box-shadow: 0 8px 25px -4px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Delicate Islamic Ornament Pattern */
+        .ornament-bg {
+            background-image: radial-gradient(var(--color-primary) 0.5px, transparent 0.5px);
+            background-size: 16px 16px;
+            opacity: 0.08;
+        }
+
+        /* Mobile Bottom Nav Safe Area */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 z-[100] hidden items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg bg-white dark:bg-slate-800 border border-border text-sm font-medium transition-all duration-300">
+        <span id="toast-icon" class="text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+        <span id="toast-msg">Data tersimpan otomatis</span>
+    </div>
+
+    <!-- Custom Confirm / Modal Dialog -->
+    <div id="modal-overlay" class="fixed inset-0 z-[90] bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="card-aesthetic w-full max-w-md p-6 relative animate-[fadeIn_0.2s_ease-out]">
+            <h3 id="modal-title" class="font-serif text-xl font-semibold mb-2">Konfirmasi</h3>
+            <p id="modal-body" class="text-sm text-gray-500 dark:text-gray-400 mb-6">Apakah Anda yakin ingin melanjutkan?</p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-border text-sm font-medium hover:bg-gray-50 dark:hover:bg-slate-800 transition">Batal</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-sm font-medium hover:bg-rose-600 transition">Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex flex-col w-72 h-screen sticky top-0 bg-surface border-r border-border z-30 shrink-0">
+        <!-- Brand Logo -->
+        <div class="p-6 border-b border-border flex items-center gap-3 relative overflow-hidden">
+            <div class="absolute inset-0 ornament-bg pointer-events-none"></div>
+            <div class="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shadow-sm shrink-0">
+                <!-- Moon & Star SVG Logo -->
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    <path d="M19 3v4"/><path d="M21 5h-4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-serif font-bold text-base leading-tight tracking-tight">ANYS DAILY HABIT</h1>
+                <p class="text-[10px] uppercase tracking-widest text-primary font-semibold mt-0.5">Ultimate Life Planner</p>
+            </div>
+        </div>
+
+        <!-- Navigation Menu (11 Menus) -->
+        <nav id="desktop-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1"></nav>
+
+        <!-- Profile Mini Card -->
+        <div class="p-4 border-t border-border">
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-primary-soft/60 cursor-pointer" onclick="app.navigate('settings')">
+                <img id="sidebar-avatar" src="https://placehold.co/80x80/EBF2F8/6D9DC5?text=A" alt="Profile" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm">
+                <div class="overflow-hidden flex-1">
+                    <p id="sidebar-name" class="text-sm font-semibold truncate">Anys</p>
+                    <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">Anys Journey</p>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-8">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-20 bg-surface/85 backdrop-blur-md border-b border-border px-4 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Mobile Logo -->
+                <div class="lg:hidden w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="page-title" class="font-serif font-semibold text-lg lg:text-xl truncate">Dashboard</h2>
+                    <p id="header-datetime" class="text-[11px] lg:text-xs text-gray-500 dark:text-gray-400 truncate">Senin, 21 Desember 2026</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Quick Storage Indicator -->
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span data-i18n="saved">Tersimpan</span>
+                </span>
+                
+                <!-- Language Toggle -->
+                <button onclick="app.toggleLang()" title="Ganti Bahasa" class="px-2.5 py-1.5 rounded-xl border border-border text-xs font-semibold hover:bg-primary-soft transition">
+                    <span id="lang-badge">ID</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button onclick="app.toggleDarkMode()" title="Mode Gelap/Terang" class="p-2 rounded-xl border border-border hover:bg-primary-soft transition">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Quick Menu Button (Mobile Only for Extra Menus) -->
+                <button onclick="app.toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl bg-primary-soft text-primary">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Page Container -->
+        <main id="app-content" class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto fade-in"></main>
+
+        <!-- Footer -->
+        <footer class="hidden lg:block text-center py-6 text-xs text-gray-400">
+            <p class="font-serif italic text-primary mb-1">"Organize Your Life, Improve Yourself, Get Closer to Allah."</p>
+            <p>ANYS DAILY HABIT — Created by Anys Journey &copy; 2026</p>
+        </footer>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (5 Key Tabs + Drawer Trigger) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-surface/95 backdrop-blur-md border-t border-border z-40 px-2 pt-2 pb-safe flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+        <button onclick="app.navigate('dashboard')" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-xs" data-page="dashboard">
+            <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+        </button>
+        <button onclick="app.navigate('habits')" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-xs" data-page="habits">
+            <i data-lucide="check-square" class="w-5 h-5"></i><span>Habits</span>
+        </button>
+        <button onclick="app.navigate('islamic')" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-xs" data-page="islamic">
+            <i data-lucide="moon-star" class="w-5 h-5"></i><span>Ibadah</span>
+        </button>
+        <button onclick="app.navigate('planner')" class="mob-nav-btn flex flex-col items-center gap-1 p-1.5 text-xs" data-page="planner">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Planner</span>
+        </button>
+        <button onclick="app.toggleMobileDrawer()" class="flex flex-col items-center gap-1 p-1.5 text-xs text-gray-500">
+            <i data-lucide="menu" class="w-5 h-5"></i><span>Lainnya</span>
+        </button>
+    </nav>
+
+    <!-- Mobile All-Menu Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden lg:hidden" onclick="if(event.target===this) app.toggleMobileDrawer()">
+        <div class="absolute bottom-0 left-0 right-0 bg-surface rounded-t-3xl p-6 max-h-[82vh] overflow-y-auto shadow-2xl border-t border-border">
+            <div class="w-12 h-1.5 bg-gray-300 dark:bg-slate-600 rounded-full mx-auto mb-5"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif font-semibold text-lg">Semua Menu</h3>
+                <button onclick="app.toggleMobileDrawer()" class="p-1.5 rounded-full bg-gray-100 dark:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="mobile-drawer-grid" class="grid grid-cols-3 gap-3"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. UTILITIES & LOCALIZATION
+           ========================================================= */
+        const uid = () => 'id_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+        const todayStr = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num || 0);
+        const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+        const I18N = {
+            id: {
+                saved: 'Tersimpan',
+                dashboard: 'Dashboard',
+                habits: 'Daily Habit Tracker',
+                islamic: 'Islamic & Spiritual',
+                planner: 'Planner & To-Do',
+                goals: 'Goals & Achievement',
+                wellness: 'Self Care & Wellness',
+                journal: 'Journal',
+                money: 'Money Tracker',
+                reading: 'Reading Tracker',
+                report: 'Achievement & Report',
+                settings: 'Pengaturan',
+                add: 'Tambah',
+                save: 'Simpan',
+                delete: 'Hapus',
+                edit: 'Edit',
+                greeting: 'Assalamu’alaikum',
+            },
+            en: {
+                saved: 'Auto-saved',
+                dashboard: 'Dashboard',
+                habits: 'Daily Habit Tracker',
+                islamic: 'Islamic & Spiritual',
+                planner: 'Planner & To-Do',
+                goals: 'Goals & Achievement',
+                wellness: 'Self Care & Wellness',
+                journal: 'Journal',
+                money: 'Money Tracker',
+                reading: 'Reading Tracker',
+                report: 'Achievement & Report',
+                settings: 'Settings',
+                add: 'Add',
+                save: 'Save',
+                delete: 'Delete',
+                edit: 'Edit',
+                greeting: 'Assalamu’alaikum',
+            }
+        };
+
+        const MENU_ITEMS = [
+            { id: 'dashboard', icon: 'home', label: 'dashboard' },
+            { id: 'habits', icon: 'check-square', label: 'habits' },
+            { id: 'islamic', icon: 'moon-star', label: 'islamic' },
+            { id: 'planner', icon: 'calendar-days', label: 'planner' },
+            { id: 'goals', icon: 'target', label: 'goals' },
+            { id: 'wellness', icon: 'heart-handshake', label: 'wellness' },
+            { id: 'journal', icon: 'book-heart', label: 'journal' },
+            { id: 'money', icon: 'wallet', label: 'money' },
+            { id: 'reading', icon: 'book-open', label: 'reading' },
+            { id: 'report', icon: 'bar-chart-3', label: 'report' },
+            { id: 'settings', icon: 'settings', label: 'settings' },
+        ];
+
+        const AFFIRMATIONS = [
+            "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya. (QS. Al-Baqarah: 286)",
+            "Langkah kecil yang konsisten lebih dicintai Allah daripada amal besar yang terputus.",
+            "Hari ini adalah kesempatan baru untuk menjadi versi terbaik diriku dengan izin Allah.",
+            "Maka sesungguhnya bersama kesulitan ada kemudahan. (QS. Al-Insyirah: 5)",
+            "Hatiku tenang ketika aku mengingat Allah dan menyerahkan segala urusanku kepada-Nya."
+        ];
+
+        const DOA_LIST = [
+            { id: 'd1', title: 'Doa Sebelum Belajar', arab: 'رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا', arti: 'Ya Tuhanku, tambahkanlah kepadaku ilmu dan berilah aku kefahaman.', cat: 'Aktivitas' },
+            { id: 'd2', title: 'Doa Mohon Kebaikan Dunia & Akhirat', arab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', arti: 'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta peliharalah kami dari siksa neraka.', cat: 'Harian' },
+            { id: 'd3', title: 'Doa Sebelum Tidur', arab: 'بِسْمِكَ اللَّهُمَّ أَحْيَا وَبِسْمِكَ أَمُوتُ', arti: 'Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati.', cat: 'Aktivitas' },
+            { id: 'd4', title: 'Doa Keluar Rumah', arab: 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ', arti: 'Dengan nama Allah, aku bertawakal kepada Allah, tiada daya dan kekuatan kecuali dengan pertolongan Allah.', cat: 'Aktivitas' },
+            { id: 'd5', title: 'Doa Ketenangan Hati', arab: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ نَفْسًا بِكَ مُطْمَئِنَّةً', arti: 'Ya Allah, aku memohon kepada-Mu jiwa yang merasa tenang kepada-Mu.', cat: 'Harian' }
+        ];
+
+        /* =========================================================
+           2. DEFAULT DATABASE & STORAGE ENGINE
+           ========================================================= */
+        const STORAGE_KEY = 'anys_daily_habit_v1';
+
+        const defaultDB = () => ({
+            profile: { name: 'Anys', avatar: 'https://placehold.co/100x100/EBF2F8/6D9DC5?text=A', tagline: 'Organize Your Life, Improve Yourself, Get Closer to Allah.' },
+            settings: { theme: 'blue', darkMode: false, lang: 'id', notifications: { habit: true, prayer: true, quran: true, water: true } },
+            habits: [
+                { id: 'h1', name: 'Tilawah Al-Qur\'an 1 Halaman', category: 'Islami', target: 'Harian', time: '05:30', history: { [todayStr()]: true } },
+                { id: 'h2', name: 'Minum Air 8 Gelas', category: 'Kesehatan', target: 'Harian', time: '08:00', history: { [todayStr()]: false } },
+                { id: 'h3', name: 'Dzikir Pagi & Petang', category: 'Islami', target: 'Harian', time: '06:00', history: { [todayStr()]: false } },
+                { id: 'h4', name: 'Fokus Kerja / Belajar 2 Jam', category: 'Produktivitas', target: 'Harian', time: '09:00', history: { [todayStr()]: true } },
+                { id: 'h5', name: 'Olahraga Ringan 20 Menit', category: 'Kesehatan', target: 'Harian', time: '16:30', history: { [todayStr()]: false } }
+            ],
+            islamic: {
+                prayers: { [todayStr()]: { subuh: true, dzuhur: false, ashar: false, maghrib: false, isya: false, dhuha: true, note: '' } },
+                quran: { targetPages: 604, pagesRead: 42, lastSurah: 'Al-Baqarah', lastAyah: 255, history: [{ id: 'q1', date: todayStr(), surah: 'Al-Baqarah', ayah: 255, pages: 2 }] },
+                dzikir: { count: 0, target: 33, label: 'Subhanallah', history: [] },
+                favDoa: ['d2'],
+                customDoa: []
+            },
+            tasks: [
+                { id: 't1', title: 'Rencanakan jadwal mingguan', date: todayStr(), time: '08:00', priority: 'Tinggi', done: true },
+                { id: 't2', title: 'Belanja kebutuhan rumah', date: todayStr(), time: '17:00', priority: 'Sedang', done: false }
+            ],
+            goals: [
+                { id: 'g1', title: 'Khatam Al-Qur\'an 1x', scope: 'Tahunan', category: 'Spiritual', deadline: '2026-12-31', progress: 15, milestones: [{ text: 'Juz 1-5', done: true }, { text: 'Juz 6-15', done: false }] },
+                { id: 'g2', title: 'Tabungan Dana Darurat', scope: 'Tahunan', category: 'Keuangan', deadline: '2026-12-31', progress: 40, milestones: [{ text: 'Capai Rp 5 Juta', done: true }] }
+            ],
+            wellness: {
+                [todayStr()]: { mood: 'happy', water: 4, sleep: 7, exercise: 20, gratitude: 'Alhamdulillah masih diberi kesehatan.', selfcare: { skincare: true, stretch: false, rest: true }, notes: '' }
+            },
+            journals: [
+                { id: 'j1', date: todayStr(), mood: 'happy', story: 'Hari ini dimulai dengan tenang setelah shalat subuh dan tilawah.', gratitude: 'Kesehatan, keluarga, udara pagi yang sejuk', learned: 'Konsistensi kecil lebih berarti.', eval: 'Perlu tidur lebih awal.', planTomorrow: 'Bangun jam 04:30 dan olahraga pagi.', fav: true }
+            ],
+            finance: {
+                monthlyBudget: 3000000,
+                savingTarget: 10000000,
+                transactions: [
+                    { id: 'f1', type: 'income', amount: 5000000, category: 'Gaji', date: todayStr(), note: 'Pemasukan bulanan' },
+                    { id: 'f2', type: 'expense', amount: 250000, category: 'Kebutuhan', date: todayStr(), note: 'Belanja dapur' },
+                    { id: 'f3', type: 'expense', amount: 100000, category: 'Sedekah', date: todayStr(), note: 'Sedekah pagi' }
+                ]
+            },
+            books: [
+                { id: 'b1', title: 'La Tahzan', author: 'Dr. Aidh al-Qarni', targetPages: 450, readPages: 120, status: 'Sedang Dibaca', fav: true }
+            ],
+            reflection: ''
+        });
+
+        /* =========================================================
+           3. MAIN APPLICATION CONTROLLER
+           ========================================================= */
+        const app = {
+            db: null,
+            currentPage: 'dashboard',
+            calDate: new Date(),
+            charts: {},
+
+            init() {
+                this.loadDB();
+                this.applyTheme();
+                this.renderNav();
+                this.updateClock();
+                setInterval(() => this.updateClock(), 1000);
+                this.navigate('dashboard');
+            },
+
+            loadDB() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        this.db = JSON.parse(raw);
+                    } else {
+                        this.db = defaultDB();
+                        this.saveDB(false);
+                    }
+                } catch (e) {
+                    console.error('Failed to load storage:', e);
+                    this.db = defaultDB();
+                }
+            },
+
+            saveDB(showToastMsg = true) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+                    if (showToastMsg) this.toast(this.db.settings.lang === 'id' ? 'Data tersimpan otomatis' : 'Auto-saved');
+                } catch (e) {
+                    this.toast('Gagal menyimpan data!', true);
+                }
+            },
+
+            toast(msg, isError = false) {
+                const el = document.getElementById('toast');
+                const msgEl = document.getElementById('toast-msg');
+                const iconEl = document.getElementById('toast-icon');
+                msgEl.textContent = msg;
+                iconEl.className = isError ? 'text-rose-500' : 'text-emerald-500';
+                iconEl.innerHTML = isError ? '<i data-lucide="alert-circle" class="w-4 h-4"></i>' : '<i data-lucide="check-circle-2" class="w-4 h-4"></i>';
+                lucide.createIcons();
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }, 2600);
+            },
+
+            confirm(title, body, onConfirm) {
+                const overlay = document.getElementById('modal-overlay');
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-body').textContent = body;
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+
+                const close = () => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); };
+                document.getElementById('modal-cancel').onclick = close;
+                document.getElementById('modal-confirm').onclick = () => { close(); onConfirm(); };
+            },
+
+            t(key) {
+                return (I18N[this.db.settings.lang] && I18N[this.db.settings.lang][key]) || key;
+            },
+
+            applyTheme() {
+                document.documentElement.setAttribute('data-theme', this.db.settings.theme || 'blue');
+                if (this.db.settings.darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+                const icon = document.getElementById('theme-icon');
+                if (icon) icon.setAttribute('data-lucide', this.db.settings.darkMode ? 'sun' : 'moon');
+                const langBadge = document.getElementById('lang-badge');
+                if (langBadge) langBadge.textContent = this.db.settings.lang.toUpperCase();
+                document.getElementById('sidebar-name').textContent = this.db.profile.name || 'Anys';
+                document.getElementById('sidebar-avatar').src = this.db.profile.avatar || 'https://placehold.co/80x80/EBF2F8/6D9DC5?text=A';
+                lucide.createIcons();
+            },
+
+            toggleDarkMode() {
+                this.db.settings.darkMode = !this.db.settings.darkMode;
+                this.saveDB();
+                this.applyTheme();
+                if (this.currentPage === 'report' || this.currentPage === 'money' || this.currentPage === 'dashboard') {
+                    this.navigate(this.currentPage);
+                }
+            },
+
+            toggleLang() {
+                this.db.settings.lang = this.db.settings.lang === 'id' ? 'en' : 'id';
+                this.saveDB();
+                this.applyTheme();
+                this.renderNav();
+                this.navigate(this.currentPage);
+            },
+
+            setTheme(themeName) {
+                this.db.settings.theme = themeName;
+                this.saveDB();
+                this.applyTheme();
+                this.toast(`Tema diubah ke ${themeName.toUpperCase()}`);
+            },
+
+            updateClock() {
+                const now = new Date();
+                const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const locale = this.db.settings.lang === 'id' ? 'id-ID' : 'en-US';
+                const timeStr = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+                const el = document.getElementById('header-datetime');
+                if (el) el.textContent = `${now.toLocaleDateString(locale, opts)} • ${timeStr}`;
+            },
+
+            renderNav() {
+                const desktopNav = document.getElementById('desktop-nav');
+                desktopNav.innerHTML = MENU_ITEMS.map(item => `
+                    <button onclick="app.navigate('${item.id}')" data-nav="${item.id}" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all ${this.currentPage === item.id ? 'bg-primary text-white shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-primary-soft'}">
+                        <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">${this.t(item.label)}</span>
+                    </button>
+                `).join('');
+
+                const mobGrid = document.getElementById('mobile-drawer-grid');
+                mobGrid.innerHTML = MENU_ITEMS.map(item => `
+                    <button onclick="app.navigate('${item.id}'); app.toggleMobileDrawer();" class="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl border border-border ${this.currentPage === item.id ? 'bg-primary-soft text-primary border-primary/30' : 'bg-bg/50'}">
+                        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                        <span class="text-[11px] font-medium text-center leading-tight">${this.t(item.label)}</span>
+                    </button>
+                `).join('');
+                lucide.createIcons();
+            },
+
+            toggleMobileDrawer() {
+                const d = document.getElementById('mobile-drawer');
+                d.classList.toggle('hidden');
+            },
+
+            navigate(page) {
+                this.currentPage = page;
+                // Destroy old charts
+                Object.values(this.charts).forEach(c => { try { c.destroy(); } catch(e){} });
+                this.charts = {};
+
+                // Update active nav styles
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.dataset.nav === page;
+                    btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium transition-all ${active ? 'bg-primary text-white shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:bg-primary-soft'}`;
+                });
+                document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                    const active = btn.dataset.page === page;
+                    btn.classList.toggle('text-primary', active);
+                    btn.classList.toggle('text-gray-500', !active);
+                });
+
+                const menuItem = MENU_ITEMS.find(m => m.id === page);
+                document.getElementById('page-title').textContent = menuItem ? this.t(menuItem.label) : page;
+
+                const container = document.getElementById('app-content');
+                container.classList.remove('fade-in');
+                void container.offsetWidth;
+                container.classList.add('fade-in');
+
+                switch (page) {
+                    case 'dashboard': this.renderDashboard(container); break;
+                    case 'habits': this.renderHabits(container); break;
+                    case 'islamic': this.renderIslamic(container); break;
+                    case 'planner': this.renderPlanner(container); break;
+                    case 'goals': this.renderGoals(container); break;
+                    case 'wellness': this.renderWellness(container); break;
+                    case 'journal': this.renderJournal(container); break;
+                    case 'money': this.renderMoney(container); break;
+                    case 'reading': this.renderReading(container); break;
+                    case 'report': this.renderReport(container); break;
+                    case 'settings': this.renderSettings(container); break;
+                }
+                lucide.createIcons();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            /* =========================================================
+               4. PAGE RENDERERS
+               ========================================================= */
+            
+            // A. DASHBOARD
+            renderDashboard(el) {
+                const today = todayStr();
+                const totalHabits = this.db.habits.length;
+                const doneHabits = this.db.habits.filter(h => h.history && h.history[today]).length;
+                const habitPct = totalHabits ? Math.round((doneHabits / totalHabits) * 100) : 0;
+
+                const p = (this.db.islamic.prayers[today]) || {};
+                const prayerCount = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya', 'dhuha'].filter(k => p[k]).length;
+
+                const income = this.db.finance.transactions.filter(t => t.type === 'income').reduce((a,b)=>a+Number(b.amount), 0);
+                const expense = this.db.finance.transactions.filter(t => t.type === 'expense').reduce((a,b)=>a+Number(b.amount), 0);
+                const balance = income - expense;
+
+                const todayTasks = this.db.tasks.filter(t => t.date === today);
+                const moodToday = (this.db.wellness[today] && this.db.wellness[today].mood) || 'happy';
+                const moodMap = { happy: 'Bahagia 😊', calm: 'Tenang 😌', grateful: 'Bersyukur 🤲', tired: 'Lelah 😴', sad: 'Sedih 🥺' };
+                const affirmation = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
+
+                el.innerHTML = `
+                    <!-- Hero Welcome Banner -->
+                    <div class="card-aesthetic p-6 lg:p-8 mb-6 relative overflow-hidden bg-gradient-to-br from-primary-soft via-surface to-accent-soft">
+                        <div class="absolute right-4 -bottom-4 opacity-15 pointer-events-none text-primary">
+                            <svg class="w-40 h-40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </div>
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-800/80 text-primary text-xs font-semibold mb-3 shadow-sm">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${this.t('greeting')}, ${escapeHtml(this.db.profile.name)}
+                            </span>
+                            <h2 class="font-serif text-2xl lg:text-3xl font-bold mb-2">Organize Your Life, Improve Yourself</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 italic">"${affirmation}"</p>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="card-aesthetic p-4 lg:p-5 cursor-pointer" onclick="app.navigate('habits')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-gray-500">Progress Habit</span>
+                                <span class="p-2 rounded-xl bg-primary-soft text-primary"><i data-lucide="check-circle" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl font-bold">${habitPct}%</p>
+                            <p class="text-[11px] text-gray-500 mt-1">${doneHabits} dari ${totalHabits} selesai</p>
+                        </div>
+                        <div class="card-aesthetic p-4 lg:p-5 cursor-pointer" onclick="app.navigate('islamic')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-gray-500">Ibadah Hari Ini</span>
+                                <span class="p-2 rounded-xl bg-accent-soft text-accent"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl font-bold">${prayerCount}/6</p>
+                            <p class="text-[11px] text-gray-500 mt-1">Shalat tercatat</p>
+                        </div>
+                        <div class="card-aesthetic p-4 lg:p-5 cursor-pointer" onclick="app.navigate('wellness')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-gray-500">Mood Hari Ini</span>
+                                <span class="p-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-500"><i data-lucide="smile" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-lg font-bold truncate">${moodMap[moodToday] || 'Tenang'}</p>
+                            <p class="text-[11px] text-gray-500 mt-1">Wellness & Self Care</p>
+                        </div>
+                        <div class="card-aesthetic p-4 lg:p-5 cursor-pointer" onclick="app.navigate('money')">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-gray-500">Saldo Saat Ini</span>
+                                <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-lg lg:text-xl font-bold truncate">${formatRp(balance)}</p>
+                            <p class="text-[11px] text-gray-500 mt-1">Ringkasan Keuangan</p>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Today's Habits Quick Checklist -->
+                        <div class="card-aesthetic p-5 lg:col-span-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-serif font-semibold text-lg">Checklist Habit Hari Ini</h3>
+                                <button onclick="app.navigate('habits')" class="text-xs font-semibold text-primary hover:underline">Lihat Semua</button>
+                            </div>
+                            <div class="space-y-2.5">
+                                ${this.db.habits.length === 0 ? `<p class="text-sm text-gray-400 text-center py-6">Belum ada habit. Tambahkan di menu Daily Habit Tracker.</p>` :
+                                this.db.habits.slice(0, 6).map(h => {
+                                    const isDone = h.history && h.history[today];
+                                    return `
+                                        <div onclick="app.toggleHabit('${h.id}', '${today}'); app.renderDashboard(document.getElementById('app-content')); lucide.createIcons();" class="flex items-center gap-3 p-3 rounded-2xl border border-border cursor-pointer transition ${isDone ? 'bg-primary-soft/60 border-primary/30' : 'hover:bg-gray-50 dark:hover:bg-slate-800/50'}">
+                                            <div class="w-6 h-6 rounded-lg flex items-center justify-center border ${isDone ? 'bg-primary border-primary text-white' : 'border-gray-300 dark:border-slate-600'}">
+                                                ${isDone ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm font-medium ${isDone ? 'line-through text-gray-400' : ''}">${escapeHtml(h.name)}</p>
+                                                <p class="text-[11px] text-gray-500">${escapeHtml(h.category)} • ${h.time || 'Fleksibel'}</p>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Today's Agenda & Quick Access -->
+                        <div class="space-y-6">
+                            <div class="card-aesthetic p-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-serif font-semibold text-lg">Agenda Hari Ini</h3>
+                                    <button onclick="app.navigate('planner')" class="text-xs font-semibold text-primary hover:underline">Kelola</button>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${todayTasks.length === 0 ? `<p class="text-sm text-gray-400 text-center py-4">Tidak ada agenda hari ini.</p>` :
+                                    todayTasks.map(t => `
+                                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-bg/70">
+                                            <span class="w-2 h-2 rounded-full ${t.priority === 'Tinggi' ? 'bg-rose-400' : 'bg-primary'}"></span>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm font-medium truncate ${t.done ? 'line-through text-gray-400' : ''}">${escapeHtml(t.title)}</p>
+                                                <p class="text-[11px] text-gray-500">${t.time || '-'}</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Quick Access Menu -->
+                            <div class="card-aesthetic p-5">
+                                <h3 class="font-serif font-semibold text-lg mb-3">Akses Cepat</h3>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button onclick="app.navigate('journal')" class="p-2.5 rounded-xl bg-accent-soft/70 text-center hover:opacity-80 transition">
+                                        <i data-lucide="book-heart" class="w-4 h-4 mx-auto mb-1 text-accent"></i>
+                                        <span class="text-[11px] font-medium block">Jurnal</span>
+                                    </button>
+                                    <button onclick="app.navigate('goals')" class="p-2.5 rounded-xl bg-primary-soft/70 text-center hover:opacity-80 transition">
+                                        <i data-lucide="target" class="w-4 h-4 mx-auto mb-1 text-primary"></i>
+                                        <span class="text-[11px] font-medium block">Goals</span>
+                                    </button>
+                                    <button onclick="app.navigate('reading')" class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-center hover:opacity-80 transition">
+                                        <i data-lucide="book-open" class="w-4 h-4 mx-auto mb-1 text-amber-600"></i>
+                                        <span class="text-[11px] font-medium block">Baca</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // B. DAILY HABIT TRACKER
+            toggleHabit(id, date) {
+                const h = this.db.habits.find(x => x.id === id);
+                if (!h) return;
+                if (!h.history) h.history = {};
+                h.history[date] = !h.history[date];
+                this.saveDB();
+            },
+
+            calcStreak(habit) {
+                let streak = 0;
+                const d = new Date();
+                for (let i = 0; i < 365; i++) {
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    if (habit.history && habit.history[key]) {
+                        streak++;
+                        d.setDate(d.getDate() - 1);
+                    } else if (i === 0) {
+                        d.setDate(d.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+                return streak;
+            },
+
+            renderHabits(el, filterCat = 'Semua') {
+                const today = todayStr();
+                const cats = ['Semua', 'Islami', 'Produktivitas', 'Kesehatan', 'Personal'];
+                const filtered = filterCat === 'Semua' ? this.db.habits : this.db.habits.filter(h => h.category === filterCat);
+
+                // Last 7 days headers
+                const last7 = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    last7.push({
+                        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+                        label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
+                        day: d.getDate()
+                    });
+                }
+
+                el.innerHTML = `
+                    <!-- Add Habit Form -->
+                    <div class="card-aesthetic p-5 mb-6">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Tambah Habit Baru</h3>
+                        <form id="habit-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <input type="text" id="h-name" placeholder="Nama habit..." required class="px-4 py-2.5 rounded-xl border border-border bg-bg/50 text-sm lg:col-span-2 focus:outline-none focus:ring-2 focus:ring-primary/40">
+                            <select id="h-cat" class="px-4 py-2.5 rounded-xl border border-border bg-bg/50 text-sm focus:outline-none">
+                                <option value="Islami">Islami</option>
+                                <option value="Produktivitas">Produktivitas</option>
+                                <option value="Kesehatan">Kesehatan</option>
+                                <option value="Personal">Personal</option>
+                            </select>
+                            <input type="time" id="h-time" class="px-4 py-2.5 rounded-xl border border-border bg-bg/50 text-sm focus:outline-none">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="flex flex-wrap gap-2 mb-5">
+                        ${cats.map(c => `
+                            <button onclick="app.renderHabits(document.getElementById('app-content'), '${c}'); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-semibold border transition ${filterCat === c ? 'bg-primary text-white border-primary' : 'bg-surface border-border hover:bg-primary-soft'}">${c}</button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Weekly Tracker Table -->
+                    <div class="card-aesthetic overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-border bg-primary-soft/40 text-xs text-gray-500">
+                                        <th class="p-4 font-semibold min-w-[200px]">Habit</th>
+                                        <th class="p-4 font-semibold text-center">Streak</th>
+                                        ${last7.map(d => `<th class="p-3 font-semibold text-center ${d.key === today ? 'text-primary' : ''}">${d.label}<br><span class="text-[10px]">${d.day}</span></th>`).join('')}
+                                        <th class="p-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border text-sm">
+                                    ${filtered.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-gray-400">Belum ada habit di kategori ini.</td></tr>` :
+                                    filtered.map(h => `
+                                        <tr class="hover:bg-bg/40 transition">
+                                            <td class="p-4">
+                                                <p class="font-semibold">${escapeHtml(h.name)}</p>
+                                                <span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-primary-soft text-primary mt-1">${escapeHtml(h.category)} • ${h.time || 'Fleksibel'}</span>
+                                            </td>
+                                            <td class="p-4 text-center">
+                                                <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1 rounded-full">
+                                                    🔥 ${this.calcStreak(h)}
+                                                </span>
+                                            </td>
+                                            ${last7.map(d => {
+                                                const checked = h.history && h.history[d.key];
+                                                return `
+                                                    <td class="p-2 text-center">
+                                                        <button onclick="app.toggleHabit('${h.id}', '${d.key}'); app.renderHabits(document.getElementById('app-content'), '${filterCat}'); lucide.createIcons();" class="w-8 h-8 rounded-xl border mx-auto flex items-center justify-center transition ${checked ? 'bg-primary border-primary text-white shadow-sm' : 'border-gray-200 dark:border-slate-700 hover:border-primary'}">
+                                                            ${checked ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                                                        </button>
+                                                    </td>
+                                                `;
+                                            }).join('')}
+                                            <td class="p-4 text-right">
+                                                <button onclick="app.confirm('Hapus Habit', 'Hapus habit ini beserta riwayatnya?', () => { app.db.habits = app.db.habits.filter(x => x.id !== '${h.id}'); app.saveDB(); app.renderHabits(document.getElementById('app-content'), '${filterCat}'); lucide.createIcons(); })" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20">
+                                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('habit-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('h-name').value.trim();
+                    const category = document.getElementById('h-cat').value;
+                    const time = document.getElementById('h-time').value;
+                    if (!name) return;
+                    this.db.habits.push({ id: uid(), name, category, target: 'Harian', time, history: {} });
+                    this.saveDB();
+                    this.renderHabits(el, filterCat);
+                    lucide.createIcons();
+                };
+            },
+
+            // C. ISLAMIC HABIT & SPIRITUAL
+            renderIslamic(el, doaSearch = '') {
+                const today = todayStr();
+                if (!this.db.islamic.prayers[today]) this.db.islamic.prayers[today] = {};
+                const p = this.db.islamic.prayers[today];
+                const prayers = [
+                    { key: 'subuh', label: 'Shalat Subuh' },
+                    { key: 'dzuhur', label: 'Shalat Dzuhur' },
+                    { key: 'ashar', label: 'Shalat Ashar' },
+                    { key: 'maghrib', label: 'Shalat Maghrib' },
+                    { key: 'isya', label: 'Shalat Isya' },
+                    { key: 'dhuha', label: 'Shalat Dhuha' }
+                ];
+
+                const q = this.db.islamic.quran;
+                const qPct = Math.min(100, Math.round((q.pagesRead / (q.targetPages || 604)) * 100));
+                const dz = this.db.islamic.dzikir;
+
+                const filteredDoa = DOA_LIST.filter(d => d.title.toLowerCase().includes(doaSearch.toLowerCase()) || d.arti.toLowerCase().includes(doaSearch.toLowerCase()));
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <!-- Prayer Tracker -->
+                        <div class="card-aesthetic p-5">
+                            <h3 class="font-serif font-semibold text-lg mb-4 flex items-center gap-2"><i data-lucide="moon" class="w-5 h-5 text-primary"></i> Prayer Tracker Hari Ini</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                                ${prayers.map(pr => `
+                                    <button onclick="app.db.islamic.prayers['${today}']['${pr.key}'] = !app.db.islamic.prayers['${today}']['${pr.key}']; app.saveDB(); app.renderIslamic(document.getElementById('app-content')); lucide.createIcons();" class="p-3 rounded-2xl border text-left transition ${p[pr.key] ? 'bg-primary text-white border-primary shadow-sm' : 'bg-bg/60 border-border hover:border-primary'}">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-semibold">${pr.label}</span>
+                                            ${p[pr.key] ? '<i data-lucide="check-circle" class="w-4 h-4"></i>' : '<i data-lucide="circle" class="w-4 h-4 opacity-40"></i>'}
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <textarea id="prayer-note" placeholder="Catatan ibadah hari ini..." class="w-full p-3 rounded-xl border border-border bg-bg/50 text-sm focus:outline-none" rows="2">${escapeHtml(p.note || '')}</textarea>
+                            <button onclick="app.db.islamic.prayers['${today}'].note = document.getElementById('prayer-note').value; app.saveDB();" class="mt-2 px-4 py-2 rounded-xl bg-primary-soft text-primary text-xs font-semibold">Simpan Catatan</button>
+                        </div>
+
+                        <!-- Tasbih / Dzikir Counter -->
+                        <div class="card-aesthetic p-5 flex flex-col items-center justify-center text-center">
+                            <h3 class="font-serif font-semibold text-lg mb-2">Tasbih Digital</h3>
+                            <select id="dzikir-label" onchange="app.db.islamic.dzikir.label = this.value; app.saveDB(false);" class="px-4 py-1.5 rounded-full border border-border bg-bg text-xs font-medium mb-4">
+                                ${['Subhanallah', 'Alhamdulillah', 'Allahu Akbar', 'Astaghfirullah', 'Shalawat Nabi'].map(l => `<option ${dz.label === l ? 'selected' : ''}>${l}</option>`).join('')}
+                            </select>
+                            <button onclick="app.db.islamic.dzikir.count++; app.saveDB(false); app.renderIslamic(document.getElementById('app-content')); lucide.createIcons();" class="w-32 h-32 rounded-full bg-gradient-to-br from-primary to-accent text-white shadow-lg flex flex-col items-center justify-center active:scale-95 transition select-none mb-4">
+                                <span class="text-4xl font-bold">${dz.count}</span>
+                                <span class="text-[11px] opacity-80">/ ${dz.target}</span>
+                            </button>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${[33, 100, 300].map(t => `<button onclick="app.db.islamic.dzikir.target = ${t}; app.saveDB(); app.renderIslamic(document.getElementById('app-content')); lucide.createIcons();" class="px-3 py-1 rounded-full text-xs border ${dz.target === t ? 'bg-primary text-white border-primary' : 'border-border'}">${t}</button>`).join('')}
+                                <button onclick="app.db.islamic.dzikir.count = 0; app.saveDB(); app.renderIslamic(document.getElementById('app-content')); lucide.createIcons();" class="px-3 py-1 rounded-full text-xs border border-rose-200 text-rose-500">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Qur'an Tracker -->
+                    <div class="card-aesthetic p-5 mb-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="font-serif font-semibold text-lg">Qur'an Tracker (Target Khatam)</h3>
+                            <span class="text-sm font-bold text-primary">${qPct}% (${q.pagesRead}/${q.targetPages} hlm)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-primary-soft overflow-hidden mb-4">
+                            <div class="h-full bg-primary rounded-full transition-all" style="width:${qPct}%"></div>
+                        </div>
+                        <form id="quran-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <input type="text" id="q-surah" value="${escapeHtml(q.lastSurah)}" placeholder="Nama Surah" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <input type="number" id="q-ayah" value="${q.lastAyah}" placeholder="Ayat Terakhir" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <input type="number" id="q-add" placeholder="Tambah halaman (+)" min="1" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold">Update Bacaan</button>
+                        </form>
+                    </div>
+
+                    <!-- Doa Harian -->
+                    <div class="card-aesthetic p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <h3 class="font-serif font-semibold text-lg">Kumpulan Doa Harian</h3>
+                            <input type="text" id="doa-search" value="${escapeHtml(doaSearch)}" placeholder="Cari doa..." class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm sm:w-64">
+                        </div>
+                        <div class="space-y-3">
+                            ${filteredDoa.map(d => {
+                                const isFav = (this.db.islamic.favDoa || []).includes(d.id);
+                                return `
+                                    <div class="p-4 rounded-2xl border border-border bg-bg/40">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h4 class="font-semibold text-sm">${d.title}</h4>
+                                            <button onclick="app.toggleFavDoa('${d.id}')" class="text-rose-400">
+                                                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                                            </button>
+                                        </div>
+                                        <p class="text-right font-serif text-lg leading-loose my-2">${d.arab}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400 italic">"${d.arti}"</p>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('quran-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    q.lastSurah = document.getElementById('q-surah').value.trim();
+                    q.lastAyah = Number(document.getElementById('q-ayah').value) || 1;
+                    const add = Number(document.getElementById('q-add').value) || 0;
+                    if (add > 0) {
+                        q.pagesRead += add;
+                        q.history.unshift({ id: uid(), date: today, surah: q.lastSurah, ayah: q.lastAyah, pages: add });
+                    }
+                    this.saveDB();
+                    this.renderIslamic(el, doaSearch);
+                    lucide.createIcons();
+                };
+
+                document.getElementById('doa-search').oninput = (e) => {
+                    this.renderIslamic(el, e.target.value);
+                    const inp = document.getElementById('doa-search');
+                    inp.focus();
+                    inp.setSelectionRange(inp.value.length, inp.value.length);
+                };
+            },
+
+            toggleFavDoa(id) {
+                if (!this.db.islamic.favDoa) this.db.islamic.favDoa = [];
+                const idx = this.db.islamic.favDoa.indexOf(id);
+                if (idx >= 0) this.db.islamic.favDoa.splice(idx, 1);
+                else this.db.islamic.favDoa.push(id);
+                this.saveDB();
+                this.renderIslamic(document.getElementById('app-content'));
+                lucide.createIcons();
+            },
+
+            // D. PLANNER, CALENDAR & TO-DO
+            renderPlanner(el, selectedDate = todayStr()) {
+                const year = this.calDate.getFullYear();
+                const month = this.calDate.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const monthName = this.calDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+                let calCells = '';
+                for (let i = 0; i < firstDay; i++) calCells += `<div></div>`;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    const hasTask = this.db.tasks.some(t => t.date === key);
+                    const hasJournal = this.db.journals.some(j => j.date === key);
+                    const isSel = key === selectedDate;
+                    calCells += `
+                        <button onclick="app.renderPlanner(document.getElementById('app-content'), '${key}'); lucide.createIcons();" class="aspect-square rounded-xl flex flex-col items-center justify-center relative text-xs font-medium transition ${isSel ? 'bg-primary text-white shadow-sm' : 'hover:bg-primary-soft'}">
+                            <span>${d}</span>
+                            <div class="flex gap-0.5 mt-0.5">
+                                ${hasTask ? `<span class="w-1 h-1 rounded-full ${isSel ? 'bg-white' : 'bg-accent'}"></span>` : ''}
+                                ${hasJournal ? `<span class="w-1 h-1 rounded-full ${isSel ? 'bg-white' : 'bg-emerald-500'}"></span>` : ''}
+                            </div>
+                        </button>
+                    `;
+                }
+
+                const dayTasks = this.db.tasks.filter(t => t.date === selectedDate);
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Interactive Calendar -->
+                        <div class="card-aesthetic p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <button onclick="app.calDate.setMonth(app.calDate.getMonth()-1); app.renderPlanner(document.getElementById('app-content'), '${selectedDate}'); lucide.createIcons();" class="p-1.5 rounded-xl border border-border hover:bg-primary-soft"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                <h3 class="font-serif font-semibold text-base capitalize">${monthName}</h3>
+                                <button onclick="app.calDate.setMonth(app.calDate.getMonth()+1); app.renderPlanner(document.getElementById('app-content'), '${selectedDate}'); lucide.createIcons();" class="p-1.5 rounded-xl border border-border hover:bg-primary-soft"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-gray-400 mb-2">
+                                <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1">${calCells}</div>
+                            <div class="mt-4 pt-3 border-t border-border flex items-center gap-4 text-[11px] text-gray-500">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-accent"></span> Agenda</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Jurnal</span>
+                            </div>
+                        </div>
+
+                        <!-- Day Agenda & Add Form -->
+                        <div class="card-aesthetic p-5 lg:col-span-2">
+                            <h3 class="font-serif font-semibold text-lg mb-4">Agenda: ${selectedDate}</h3>
+                            <form id="task-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-5">
+                                <input type="text" id="t-title" placeholder="Tambah agenda baru..." required class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm sm:col-span-2">
+                                <input type="time" id="t-time" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <select id="t-prio" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                    <option value="Tinggi">Tinggi</option>
+                                    <option value="Sedang" selected>Sedang</option>
+                                    <option value="Rendah">Rendah</option>
+                                </select>
+                                <button type="submit" class="sm:col-span-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90">Simpan Agenda</button>
+                            </form>
+
+                            <div class="space-y-2.5">
+                                ${dayTasks.length === 0 ? `<p class="text-sm text-gray-400 text-center py-8">Belum ada agenda pada tanggal ini.</p>` :
+                                dayTasks.map(t => `
+                                    <div class="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-bg/40">
+                                        <button onclick="const x = app.db.tasks.find(i=>i.id==='${t.id}'); x.done=!x.done; app.saveDB(); app.renderPlanner(document.getElementById('app-content'), '${selectedDate}'); lucide.createIcons();" class="w-6 h-6 rounded-lg border flex items-center justify-center ${t.done ? 'bg-primary border-primary text-white' : 'border-gray-300'}">
+                                            ${t.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                                        </button>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium ${t.done ? 'line-through text-gray-400' : ''}">${escapeHtml(t.title)}</p>
+                                            <p class="text-[11px] text-gray-500">${t.time || 'Seharian'} • Prioritas ${t.priority}</p>
+                                        </div>
+                                        <button onclick="app.db.tasks = app.db.tasks.filter(i=>i.id!=='${t.id}'); app.saveDB(); app.renderPlanner(document.getElementById('app-content'), '${selectedDate}'); lucide.createIcons();" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('task-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    this.db.tasks.push({
+                        id: uid(),
+                        title: document.getElementById('t-title').value.trim(),
+                        date: selectedDate,
+                        time: document.getElementById('t-time').value,
+                        priority: document.getElementById('t-prio').value,
+                        done: false
+                    });
+                    this.saveDB();
+                    this.renderPlanner(el, selectedDate);
+                    lucide.createIcons();
+                };
+            },
+
+            // E. GOALS & ACHIEVEMENT
+            renderGoals(el) {
+                el.innerHTML = `
+                    <div class="card-aesthetic p-5 mb-6">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Tambah Goal / Target Baru</h3>
+                        <form id="goal-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input type="text" id="g-title" placeholder="Judul target..." required class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm lg:col-span-2">
+                            <select id="g-scope" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <option>Harian</option><option>Mingguan</option><option>Bulanan</option><option selected>Tahunan</option>
+                            </select>
+                            <select id="g-cat" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <option>Spiritual</option><option>Pendidikan</option><option>Karier</option><option>Kesehatan</option><option>Keuangan</option><option>Personal</option>
+                            </select>
+                            <input type="date" id="g-date" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold lg:col-span-3">Simpan Target</button>
+                        </form>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${this.db.goals.map(g => `
+                            <div class="card-aesthetic p-5">
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <div>
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-soft text-primary">${escapeHtml(g.scope)} • ${escapeHtml(g.category)}</span>
+                                        <h4 class="font-serif font-semibold text-lg mt-1.5">${escapeHtml(g.title)}</h4>
+                                    </div>
+                                    <button onclick="app.db.goals = app.db.goals.filter(x=>x.id!=='${g.id}'); app.saveDB(); app.renderGoals(document.getElementById('app-content')); lucide.createIcons();" class="text-rose-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                                <p class="text-xs text-gray-500 mb-3">Deadline: ${g.deadline || '-'}</p>
+                                <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                                    <span>Progress</span><span>${g.progress}%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="${g.progress}" oninput="const goal = app.db.goals.find(x=>x.id==='${g.id}'); goal.progress = Number(this.value); app.saveDB(false); this.nextElementSibling.textContent = this.value + '%';" class="w-full accent-primary">
+                                <span class="text-xs text-primary font-bold hidden">${g.progress}%</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.getElementById('goal-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    this.db.goals.push({
+                        id: uid(),
+                        title: document.getElementById('g-title').value.trim(),
+                        scope: document.getElementById('g-scope').value,
+                        category: document.getElementById('g-cat').value,
+                        deadline: document.getElementById('g-date').value,
+                        progress: 0,
+                        milestones: []
+                    });
+                    this.saveDB();
+                    this.renderGoals(el);
+                    lucide.createIcons();
+                };
+            },
+
+            // F. SELF CARE & WELLNESS
+            renderWellness(el) {
+                const today = todayStr();
+                if (!this.db.wellness[today]) this.db.wellness[today] = { mood: 'happy', water: 0, sleep: 7, exercise: 0, gratitude: '', selfcare: {}, notes: '' };
+                const w = this.db.wellness[today];
+                const moods = [
+                    { id: 'happy', emoji: '😊', label: 'Bahagia' },
+                    { id: 'calm', emoji: '😌', label: 'Tenang' },
+                    { id: 'grateful', emoji: '🤲', label: 'Bersyukur' },
+                    { id: 'tired', emoji: '😴', label: 'Lelah' },
+                    { id: 'sad', emoji: '🥺', label: 'Sedih' }
+                ];
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-aesthetic p-5">
+                            <h3 class="font-serif font-semibold text-lg mb-4">Mood Tracker Hari Ini</h3>
+                            <div class="flex justify-between gap-2 mb-6">
+                                ${moods.map(m => `
+                                    <button onclick="app.db.wellness['${today}'].mood='${m.id}'; app.saveDB(); app.renderWellness(document.getElementById('app-content')); lucide.createIcons();" class="flex-1 p-3 rounded-2xl border text-center transition ${w.mood === m.id ? 'bg-primary-soft border-primary scale-105' : 'border-border hover:bg-bg'}">
+                                        <div class="text-2xl mb-1">${m.emoji}</div>
+                                        <div class="text-[11px] font-medium">${m.label}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <h3 class="font-serif font-semibold text-lg mb-3">Water Tracker (${w.water}/8 Gelas)</h3>
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                ${[1,2,3,4,5,6,7,8].map(n => `
+                                    <button onclick="app.db.wellness['${today}'].water=${n}; app.saveDB(); app.renderWellness(document.getElementById('app-content')); lucide.createIcons();" class="w-10 h-10 rounded-xl border flex items-center justify-center transition ${w.water >= n ? 'bg-sky-400 border-sky-400 text-white' : 'border-border text-gray-400'}">
+                                        <i data-lucide="droplet" class="w-4 h-4"></i>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="card-aesthetic p-5 space-y-4">
+                            <h3 class="font-serif font-semibold text-lg">Tidur, Olahraga & Rasa Syukur</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-xs text-gray-500 block mb-1">Jam Tidur</label>
+                                    <input type="number" id="w-sleep" value="${w.sleep}" min="0" max="24" class="w-full px-3 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500 block mb-1">Olahraga (menit)</label>
+                                    <input type="number" id="w-ex" value="${w.exercise}" min="0" class="w-full px-3 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">Rasa Syukur Hari Ini</label>
+                                <textarea id="w-grat" rows="3" class="w-full p-3 rounded-xl border border-border bg-bg/50 text-sm">${escapeHtml(w.gratitude || '')}</textarea>
+                            </div>
+                            <button onclick="const ww = app.db.wellness['${today}']; ww.sleep=Number(document.getElementById('w-sleep').value); ww.exercise=Number(document.getElementById('w-ex').value); ww.gratitude=document.getElementById('w-grat').value; app.saveDB();" class="w-full py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">Simpan Wellness Hari Ini</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // G. JOURNAL
+            renderJournal(el, search = '') {
+                const list = this.db.journals.filter(j => (j.story + ' ' + j.gratitude).toLowerCase().includes(search.toLowerCase()));
+                el.innerHTML = `
+                    <div class="card-aesthetic p-5 mb-6">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Tulis Jurnal Hari Ini</h3>
+                        <form id="journal-form" class="space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="date" id="j-date" value="${todayStr()}" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <select id="j-mood" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                    <option value="happy">😊 Bahagia</option>
+                                    <option value="calm">😌 Tenang</option>
+                                    <option value="grateful">🤲 Bersyukur</option>
+                                    <option value="tired">😴 Lelah</option>
+                                </select>
+                            </div>
+                            <textarea id="j-story" required placeholder="Cerita hari ini..." rows="3" class="w-full p-3 rounded-xl border border-border bg-bg/50 text-sm"></textarea>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="j-grat" placeholder="3 hal yang disyukuri..." class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <input type="text" id="j-plan" placeholder="Rencana esok hari..." class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            </div>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">Simpan Jurnal</button>
+                        </form>
+                    </div>
+
+                    <div class="mb-4">
+                        <input type="text" id="j-search" value="${escapeHtml(search)}" placeholder="Cari riwayat jurnal..." class="w-full sm:w-80 px-4 py-2 rounded-xl border border-border bg-surface text-sm">
+                    </div>
+
+                    <div class="space-y-4">
+                        ${list.length === 0 ? `<p class="text-sm text-gray-400 text-center py-8">Belum ada catatan jurnal.</p>` :
+                        list.map(j => `
+                            <div class="card-aesthetic p-5">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-primary">${j.date}</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="const x = app.db.journals.find(i=>i.id==='${j.id}'); x.fav=!x.fav; app.saveDB(); app.renderJournal(document.getElementById('app-content')); lucide.createIcons();" class="text-rose-400"><i data-lucide="heart" class="w-4 h-4 ${j.fav ? 'fill-current' : ''}"></i></button>
+                                        <button onclick="app.db.journals = app.db.journals.filter(i=>i.id!=='${j.id}'); app.saveDB(); app.renderJournal(document.getElementById('app-content')); lucide.createIcons();" class="text-gray-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                                <p class="text-sm leading-relaxed mb-2">${escapeHtml(j.story)}</p>
+                                ${j.gratitude ? `<p class="text-xs text-gray-500"><strong>Syukur:</strong> ${escapeHtml(j.gratitude)}</p>` : ''}
+                                ${j.planTomorrow ? `<p class="text-xs text-gray-500 mt-1"><strong>Besok:</strong> ${escapeHtml(j.planTomorrow)}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                document.getElementById('journal-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    this.db.journals.unshift({
+                        id: uid(),
+                        date: document.getElementById('j-date').value,
+                        mood: document.getElementById('j-mood').value,
+                        story: document.getElementById('j-story').value.trim(),
+                        gratitude: document.getElementById('j-grat').value.trim(),
+                        planTomorrow: document.getElementById('j-plan').value.trim(),
+                        fav: false
+                    });
+                    this.saveDB();
+                    this.renderJournal(el);
+                    lucide.createIcons();
+                };
+
+                document.getElementById('j-search').oninput = (e) => {
+                    this.renderJournal(el, e.target.value);
+                    const inp = document.getElementById('j-search');
+                    inp.focus();
+                    inp.setSelectionRange(inp.value.length, inp.value.length);
+                };
+            },
+
+            // H. MONEY TRACKER
+            renderMoney(el) {
+                const income = this.db.finance.transactions.filter(t => t.type === 'income').reduce((a,b)=>a+Number(b.amount), 0);
+                const expense = this.db.finance.transactions.filter(t => t.type === 'expense').reduce((a,b)=>a+Number(b.amount), 0);
+                const balance = income - expense;
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="card-aesthetic p-5">
+                            <p class="text-xs text-gray-500">Total Pemasukan</p>
+                            <p class="text-xl font-bold text-emerald-600 mt-1">${formatRp(income)}</p>
+                        </div>
+                        <div class="card-aesthetic p-5">
+                            <p class="text-xs text-gray-500">Total Pengeluaran</p>
+                            <p class="text-xl font-bold text-rose-500 mt-1">${formatRp(expense)}</p>
+                        </div>
+                        <div class="card-aesthetic p-5">
+                            <p class="text-xs text-gray-500">Saldo Bersih</p>
+                            <p class="text-xl font-bold text-primary mt-1">${formatRp(balance)}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="card-aesthetic p-5 lg:col-span-2">
+                            <h3 class="font-serif font-semibold text-lg mb-4">Catat Transaksi</h3>
+                            <form id="money-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <select id="m-type" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                    <option value="expense">Pengeluaran</option>
+                                    <option value="income">Pemasukan</option>
+                                </select>
+                                <input type="number" id="m-amount" required min="1" placeholder="Nominal (Rp)" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <input type="text" id="m-cat" required placeholder="Kategori (mis: Makan, Gaji, Sedekah)" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <input type="date" id="m-date" value="${todayStr()}" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                                <input type="text" id="m-note" placeholder="Catatan..." class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm sm:col-span-2">
+                                <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">Simpan Transaksi</button>
+                            </form>
+                        </div>
+                        <div class="card-aesthetic p-5 flex flex-col items-center justify-center">
+                            <h3 class="font-serif font-semibold text-base mb-3">Grafik Keuangan</h3>
+                            <div class="w-48 h-48"><canvas id="moneyChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="card-aesthetic p-5">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Riwayat Transaksi</h3>
+                        <div class="space-y-2.5">
+                            ${this.db.finance.transactions.map(t => `
+                                <div class="flex items-center justify-between p-3 rounded-2xl border border-border bg-bg/40">
+                                    <div>
+                                        <p class="text-sm font-semibold">${escapeHtml(t.category)} <span class="text-[11px] font-normal text-gray-500">• ${t.date}</span></p>
+                                        <p class="text-xs text-gray-500">${escapeHtml(t.note || '-')}</p>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-sm font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-500'}">${t.type === 'income' ? '+' : '-'} ${formatRp(t.amount)}</span>
+                                        <button onclick="app.db.finance.transactions = app.db.finance.transactions.filter(x=>x.id!=='${t.id}'); app.saveDB(); app.renderMoney(document.getElementById('app-content')); lucide.createIcons();" class="text-gray-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('money-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    this.db.finance.transactions.unshift({
+                        id: uid(),
+                        type: document.getElementById('m-type').value,
+                        amount: Number(document.getElementById('m-amount').value),
+                        category: document.getElementById('m-cat').value.trim(),
+                        date: document.getElementById('m-date').value,
+                        note: document.getElementById('m-note').value.trim()
+                    });
+                    this.saveDB();
+                    this.renderMoney(el);
+                    lucide.createIcons();
+                };
+
+                const ctx = document.getElementById('moneyChart').getContext('2d');
+                this.charts.money = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pemasukan', 'Pengeluaran'],
+                        datasets: [{ data: [income || 1, expense], backgroundColor: ['#6B9E78', '#D9A7B0'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            },
+
+            // I. READING TRACKER
+            renderReading(el) {
+                el.innerHTML = `
+                    <div class="card-aesthetic p-5 mb-6">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Tambah Buku</h3>
+                        <form id="book-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input type="text" id="b-title" required placeholder="Judul Buku" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <input type="text" id="b-author" required placeholder="Penulis" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <input type="number" id="b-target" required min="1" placeholder="Total Halaman" class="px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold">Tambah Buku</button>
+                        </form>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${this.db.books.map(b => {
+                            const pct = Math.min(100, Math.round((b.readPages / b.targetPages) * 100));
+                            return `
+                                <div class="card-aesthetic p-5">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <h4 class="font-serif font-semibold text-lg">${escapeHtml(b.title)}</h4>
+                                            <p class="text-xs text-gray-500">${escapeHtml(b.author)}</p>
+                                        </div>
+                                        <button onclick="app.db.books = app.db.books.filter(x=>x.id!=='${b.id}'); app.saveDB(); app.renderReading(document.getElementById('app-content')); lucide.createIcons();" class="text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                    </div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1 mt-3"><span>${b.readPages}/${b.targetPages} halaman</span><span>${pct}%</span></div>
+                                    <div class="w-full h-2.5 rounded-full bg-primary-soft overflow-hidden mb-3"><div class="h-full bg-primary" style="width:${pct}%"></div></div>
+                                    <div class="flex gap-2">
+                                        <button onclick="const x = app.db.books.find(i=>i.id==='${b.id}'); x.readPages = Math.min(x.targetPages, x.readPages + 10); app.saveDB(); app.renderReading(document.getElementById('app-content')); lucide.createIcons();" class="px-3 py-1 rounded-xl bg-primary-soft text-primary text-xs font-semibold">+10 Halaman</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                document.getElementById('book-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    this.db.books.push({ id: uid(), title: document.getElementById('b-title').value.trim(), author: document.getElementById('b-author').value.trim(), targetPages: Number(document.getElementById('b-target').value), readPages: 0, status: 'Sedang Dibaca', fav: false });
+                    this.saveDB();
+                    this.renderReading(el);
+                    lucide.createIcons();
+                };
+            },
+
+            // J. ACHIEVEMENT & REPORT
+            renderReport(el) {
+                const totalHabitsDone = this.db.habits.reduce((acc, h) => acc + Object.values(h.history || {}).filter(Boolean).length, 0);
+                const totalGoals = this.db.goals.length;
+                const achievedGoals = this.db.goals.filter(g => g.progress >= 100).length;
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="card-aesthetic p-5 text-center">
+                            <p class="text-xs text-gray-500">Total Habit Selesai</p>
+                            <p class="text-3xl font-bold text-primary mt-1">${totalHabitsDone}</p>
+                        </div>
+                        <div class="card-aesthetic p-5 text-center">
+                            <p class="text-xs text-gray-500">Goals Tercapai</p>
+                            <p class="text-3xl font-bold text-accent mt-1">${achievedGoals} / ${totalGoals}</p>
+                        </div>
+                        <div class="card-aesthetic p-5 text-center">
+                            <p class="text-xs text-gray-500">Total Jurnal Ditulis</p>
+                            <p class="text-3xl font-bold text-emerald-600 mt-1">${this.db.journals.length}</p>
+                        </div>
+                    </div>
+
+                    <div class="card-aesthetic p-5 mb-6">
+                        <h3 class="font-serif font-semibold text-lg mb-4">Statistik Habit 7 Hari Terakhir</h3>
+                        <div class="h-64"><canvas id="reportChart"></canvas></div>
+                    </div>
+
+                    <div class="card-aesthetic p-5">
+                        <h3 class="font-serif font-semibold text-lg mb-3">Refleksi Bulanan</h3>
+                        <textarea id="ref-text" rows="4" placeholder="Tuliskan refleksi, pencapaian, dan evaluasi bulan ini..." class="w-full p-3 rounded-xl border border-border bg-bg/50 text-sm mb-3">${escapeHtml(this.db.reflection || '')}</textarea>
+                        <button onclick="app.db.reflection = document.getElementById('ref-text').value; app.saveDB();" class="px-5 py-2 rounded-xl bg-primary text-white text-sm font-semibold">Simpan Refleksi</button>
+                    </div>
+                `;
+
+                const labels = [];
+                const data = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date(); d.setDate(d.getDate() - i);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    labels.push(d.toLocaleDateString('id-ID', { weekday: 'short' }));
+                    data.push(this.db.habits.filter(h => h.history && h.history[key]).length);
+                }
+
+                const ctx = document.getElementById('reportChart').getContext('2d');
+                this.charts.report = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'Habit Selesai', data, backgroundColor: '#6D9DC5', borderRadius: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            },
+
+            // K. SETTINGS, BACKUP & RESTORE
+            renderSettings(el) {
+                const themes = [
+                    { id: 'blue', name: 'Blue', color: '#6D9DC5' },
+                    { id: 'yellow', name: 'Soft Yellow', color: '#D4A359' },
+                    { id: 'vanilla', name: 'Vanilla', color: '#B08968' },
+                    { id: 'green', name: 'Green', color: '#6B9E78' }
+                ];
+
+                el.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card-aesthetic p-5 space-y-4">
+                            <h3 class="font-serif font-semibold text-lg">Profil & Tampilan</h3>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">Nama Pengguna</label>
+                                <input type="text" id="set-name" value="${escapeHtml(this.db.profile.name)}" class="w-full px-4 py-2 rounded-xl border border-border bg-bg/50 text-sm">
+                            </div>
+                            <button onclick="app.db.profile.name = document.getElementById('set-name').value.trim() || 'Anys'; app.saveDB(); app.applyTheme();" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold">Simpan Profil</button>
+
+                            <hr class="border-border">
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-2">Pilih Tema Warna</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${themes.map(t => `
+                                        <button onclick="app.setTheme('${t.id}')" class="flex items-center gap-2.5 p-3 rounded-xl border ${this.db.settings.theme === t.id ? 'border-primary bg-primary-soft' : 'border-border'}">
+                                            <span class="w-5 h-5 rounded-full" style="background:${t.color}"></span>
+                                            <span class="text-sm font-medium">${t.name}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-aesthetic p-5 space-y-4">
+                            <h3 class="font-serif font-semibold text-lg">Backup, Restore & Data</h3>
+                            <p class="text-xs text-gray-500">Semua data disimpan otomatis di perangkat Anda (localStorage). Lakukan backup berkala dengan mengunduh file JSON.</p>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="app.exportJSON()" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold flex items-center gap-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Export JSON
+                                </button>
+                                <label class="px-4 py-2.5 rounded-xl border border-border bg-bg text-sm font-semibold flex items-center gap-2 cursor-pointer hover:bg-primary-soft">
+                                    <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+                                    <input type="file" accept=".json" class="hidden" onchange="app.importJSON(event)">
+                                </label>
+                            </div>
+                            <hr class="border-border">
+                            <button onclick="app.confirm('Reset Seluruh Data', 'Tindakan ini akan menghapus semua data habit, jurnal, ibadah, dan keuangan Anda secara permanen. Lanjutkan?', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); })" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-sm font-semibold">
+                                Reset Aplikasi ke Awal
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            exportJSON() {
+                const blob = new Blob([JSON.stringify(this.db, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ANYS-DAILY-HABIT-BACKUP-${todayStr()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.toast('Backup JSON berhasil diunduh!');
+            },
+
+            importJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed || !parsed.habits || !parsed.profile) {
+                            this.toast('Format file backup tidak valid!', true);
+                            return;
+                        }
+                        this.confirm('Restore Data', 'Data saat ini akan diganti dengan file backup yang Anda pilih. Lanjutkan?', () => {
+                            this.db = parsed;
+                            this.saveDB();
+                            this.applyTheme();
+                            this.navigate('dashboard');
+                        });
+                    } catch (err) {
+                        this.toast('Gagal membaca file JSON!', true);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        };
+
+        // Boot App
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
